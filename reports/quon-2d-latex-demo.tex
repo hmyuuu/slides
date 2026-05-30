@@ -1,0 +1,115 @@
+\documentclass[10pt]{article}
+\usepackage[paperwidth=11in,paperheight=14.6in,margin=0.42in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\input{skills/quon-2d-latex-graphs/assets/quon2d.sty}
+
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.45}
+\newcommand{\diagramcell}[1]{\raisebox{-.15em}{#1}}
+\newcommand{\casecell}[2]{%
+  $\left\{\begin{array}{ll}
+    #1\\[-.1em]
+    #2
+  \end{array}\right.$%
+}
+
+\begin{document}
+
+\begin{center}
+  {\Large 2D Quon Majorana Diagram Dictionary}\\[0.25em]
+  {\small Table-I-faithful LaTeX/TikZ glyphs for arXiv:2505.06336-style Quon plots}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{|>{\centering\arraybackslash}m{0.16\linewidth}|
+                >{\centering\arraybackslash}m{0.25\linewidth}|
+                >{\centering\arraybackslash}m{0.34\linewidth}|
+                >{\centering\arraybackslash}m{0.22\linewidth}|}
+\cline{2-4}
+\multicolumn{1}{c|}{} & \multicolumn{2}{c|}{state/operator} & Majorana diagram \\
+\cline{2-3}
+\multicolumn{1}{c|}{} & fermionic Fock space & qubit Hilbert space & \\
+\hline\hline
+identity operator
+& $\mathbf{1}: \mathcal{H}_n \to \mathcal{H}_n$
+& $\mathbf{1}: H_n \to H_n$
+& \diagramcell{\qtdTableIdentity} \\
+\hline
+Majorana operator
+& $\gamma_j$
+& \casecell{\bigl[\prod_{a=1}^{k-1} Z_a\bigr]X_k, & \text{if } j=2k-1}
+            {i\bigl[\prod_{a=1}^{k} Z_a\bigr]X_k, & \text{if } j=2k}
+& \diagramcell{\qtdTableMajorana} \\
+\hline
+parity operator
+& $i\gamma_j\gamma_{j+1}$
+& \casecell{Z_k, & \text{if } j=2k-1}
+            {X_kX_{k+1}, & \text{if } j=2k}
+& \diagramcell{\qtdTableParity} \\
+\hline
+global parity operator
+& $\displaystyle \hat{P}_n=\prod_{k=1}^n(i\gamma_{2k-1}\gamma_{2k})$
+& $\displaystyle \prod_{k=1}^n Z_k$
+& \diagramcell{\qtdTableGlobalParity} \\
+\hline\hline
+ket vacuum
+& $\vert\mathrm{vac}\rangle$
+& $\vert0\rangle^{\otimes n}$
+& \diagramcell{\qtdTableKetVac} \\
+\hline
+ket basis state
+& $(c_1^\dagger)^{p_1}(c_2^\dagger)^{p_2}\cdots(c_n^\dagger)^{p_n}\vert\mathrm{vac}\rangle$
+& $\vert p_1,p_2,\ldots,p_n\rangle$
+& \diagramcell{\qtdTableKetState} \\
+\hline
+bra vacuum
+& $\langle\mathrm{vac}\vert$
+& $\langle0\vert^{\otimes n}$
+& \diagramcell{\qtdTableBraVac} \\
+\hline
+bra basis state
+& $\langle\mathrm{vac}\vert(c_n)^{p_n}\cdots(c_2)^{p_2}(c_1)^{p_1}$
+& $\langle p_1,p_2,\ldots,p_n\vert$
+& \diagramcell{\qtdTableBraState} \\
+\hline\hline
+pair-creation
+& $\mathcal{F}_{n,j}: \mathcal{H}_{n-1}\to\mathcal{H}_n$
+& $F_{n,j}: H_{n-1}\to H_n$
+& \diagramcell{\qtdTablePairCreation} \\
+\hline
+pair-annihilation
+& $\mathcal{F}_{n,j}^{\dagger}: \mathcal{H}_n\to\mathcal{H}_{n-1}$
+& $F_{n,j}^{\dagger}: H_n\to H_{n-1}$
+& \diagramcell{\qtdTablePairAnnihilation} \\
+\hline\hline
+positive braid
+& $\displaystyle \frac{e^{-i\pi/8}}{\sqrt{2}}(1+i\gamma_j\gamma_{j+1})$
+& \casecell{e^{-i\pi/8}e^{i\pi Z_k/4}, & \text{if } j=2k-1}
+            {e^{-i\pi/8}e^{i\pi X_kX_{k+1}/4}, & \text{if } j=2k}
+& \diagramcell{\qtdTablePositiveBraid} \\
+\hline
+negative braid
+& $\displaystyle \frac{e^{i\pi/8}}{\sqrt{2}}(1-i\gamma_j\gamma_{j+1})$
+& \casecell{e^{i\pi/8}e^{-i\pi Z_k/4}, & \text{if } j=2k-1}
+            {e^{i\pi/8}e^{-i\pi X_kX_{k+1}/4}, & \text{if } j=2k}
+& \diagramcell{\qtdTableNegativeBraid} \\
+\hline
+scattering
+& $\displaystyle \frac{1+e^{i\theta}}{2}+\frac{1-e^{i\theta}}{2}i\gamma_j\gamma_{j+1}$
+& \casecell{e^{i\theta/2}e^{-i\theta Z_k/2}, & \text{if } j=2k-1}
+            {e^{i\theta/2}e^{-i\theta X_kX_{k+1}/2}, & \text{if } j=2k}
+& \diagramcell{\qtdTableScattering} \\
+\hline
+\end{tabular}
+\end{center}
+
+\vspace{0.35em}
+The diagram cells are exposed as reusable plot macros: \verb|\qtdTableIdentity|,
+\verb|\qtdTableMajorana|, \verb|\qtdTableParity|, \verb|\qtdTableKetState|,
+\verb|\qtdTablePositiveBraid|, and the other \verb|\qtdTable...| entries used above.
+
+\end{document}

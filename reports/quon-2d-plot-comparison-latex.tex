@@ -1,0 +1,35 @@
+\documentclass[10pt]{article}
+\usepackage[paperwidth=10.8in,paperheight=6.4in,margin=0.32in]{geometry}
+\usepackage{array}
+\input{skills/quon-2d-latex-graphs/assets/quon2d.sty}
+
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.45}
+\newcommand{\plotcell}[2]{%
+  \begin{minipage}[c][1.68in][c]{0.30\linewidth}
+    \centering
+    {\scriptsize #1}\\[0.35em]
+    #2
+  \end{minipage}%
+}
+
+\begin{document}
+\begin{center}
+{\large LaTeX/TikZ Quon Plot Reference}\\[-0.15em]
+{\scriptsize Same plot cases used for Typst screening}
+
+\vspace{0.35em}
+\begin{tabular}{ccc}
+\plotcell{three-qubit repetition}{\qtdThreeQubitRepetitionGraph} &
+\plotcell{three-qubit charged}{\qtdThreeQubitChargedGraph} &
+\plotcell{three-qubit cycle}{\qtdThreeQubitCycleStabilizer} \\
+\plotcell{three-qubit VGQEC}{\qtdThreeQubitVGQECGraph} &
+\plotcell{five-qubit code}{\qtdFiveQubitCodeGraph} &
+\plotcell{five-qubit cycle $L_1$}{\qtdFiveQubitCycleLone} \\
+\plotcell{five-qubit VGQEC}{\qtdFiveQubitVGQECGraph} &
+\plotcell{basis primer}{\qtdQuonBasisPrimer} &
+\plotcell{crossing primer}{\qtdQuonCrossingPrimer}
+\end{tabular}
+\end{center}
+\end{document}

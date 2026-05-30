@@ -1,0 +1,8 @@
+[skills]
+quon-latex-graphs = { type = "local", path = "skills/quon-latex-graphs" }
+quon-typst-graphs = { type = "local", path = "skills/quon-typst-graphs" }
+quon-2d-latex-graphs = { type = "local", path = "skills/quon-2d-latex-graphs" }
+quon-2d-typst-graphs = { type = "local", path = "skills/quon-2d-typst-graphs" }
+
+[options]
+skills-dir = "skills"

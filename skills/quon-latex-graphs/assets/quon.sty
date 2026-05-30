@@ -1,0 +1,218 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{quon}[2026/05/27 General Quon TikZ plotting helpers]
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+\usetikzlibrary{calc}
+
+\definecolor{quonblue}{HTML}{2F6FAB}
+\definecolor{quonpurple}{HTML}{7A4FB3}
+\definecolor{quonred}{HTML}{C84646}
+\definecolor{quongray}{HTML}{777777}
+
+\tikzset{
+  quon/worldline/.style={black,line width=1.05pt,line cap=round},
+  quon/hidden/.style={black,line width=1.05pt,dashed,line cap=round},
+  quon/boundary/.style={quonblue,line width=1.05pt,line cap=round},
+  quon/box/.style={draw=quongray,dashed,line width=.45pt},
+  quon/red/.style={quonred,line width=1.05pt,line cap=round},
+  quon/blue/.style={quonblue,line width=1.05pt,line cap=round},
+  quon/purple/.style={quonpurple,line width=1.05pt,line cap=round},
+}
+
+\newcommand{\quonOverLine}[3][]{%
+  \draw[white,line width=3.3pt,line cap=round] #2 -- #3;
+  \draw[quon/worldline,#1] #2 -- #3;
+}
+
+\newcommand{\quonFourTicks}{%
+  \foreach \x in {-0.45,-0.15,0.15,0.45}{\draw[quon/worldline] (\x,0) -- (\x,0.95);}
+}
+
+\newcommand{\quonShellAt}[3]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[quon/boundary,dashed] (-0.9,0) arc[start angle=180,end angle=360,x radius=.9,y radius=.24];
+    \draw[quon/boundary] (-0.9,0) arc[start angle=180,end angle=0,x radius=.9,y radius=.78];
+    \draw[quon/boundary] (-0.9,0) arc[start angle=180,end angle=360,x radius=.9,y radius=.24];
+    \draw[quon/box] (-0.62,.38) rectangle (.62,.92);
+    \quonFourTicks
+    \node at (0,.72) {\scriptsize #3};
+  \end{scope}
+}
+
+\newcommand{\quonChargedPair}[2]{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \draw[quon/worldline] (0,0) -- (0,1.15);
+    \draw[quon/worldline] (.55,0) -- (.55,1.15);
+    \draw[quon/purple] (1.25,0) -- (1.25,1.15);
+    \draw[quon/purple] (1.85,0) -- (1.85,1.15);
+    \node[left] at (1.25,.58) {\scriptsize #1};
+    \node[right] at (1.85,.58) {\scriptsize #2};
+  \end{tikzpicture}
+}
+
+\newcommand{\quonCrossing}[2]{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \draw[quon/purple] (0,0) -- (1.15,1.15);
+    \draw[white,line width=3.3pt] (1.15,0) -- (0,1.15);
+    \draw[quon/purple] (1.15,0) -- (0,1.15);
+    \node[left] at (.25,.25) {\scriptsize #1};
+    \node[right] at (.9,.9) {\scriptsize #2};
+  \end{tikzpicture}
+}
+
+\newcommand{\quonStateThree}[3]{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \quonShellAt{0}{0}{#1}
+    \quonShellAt{2.15}{0}{#2}
+    \quonShellAt{4.3}{0}{#3}
+  \end{tikzpicture}
+}
+
+\newcommand{\quonTransformation}[1]{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \foreach \x in {0,2.15,4.3}{%
+      \draw[quon/boundary] ($(\x,0)+(-.9,0)$) -- ($(\x,2.7)+(-.9,0)$);
+      \draw[quon/boundary] ($(\x,0)+(.9,0)$) -- ($(\x,2.7)+(.9,0)$);
+      \draw[quon/boundary] ($(\x,2.7)+(-.9,0)$) arc[start angle=180,end angle=0,x radius=.9,y radius=.24];
+      \draw[quon/boundary,dashed] ($(\x,0)+(-.9,0)$) arc[start angle=180,end angle=360,x radius=.9,y radius=.24];
+      \begin{scope}[shift={(\x,.35)}]\quonFourTicks\end{scope}
+      \begin{scope}[shift={(\x,1.75)}]\quonFourTicks\end{scope}
+    }
+    \draw[quon/box] (-.65,1.25) rectangle (4.95,2.0);
+    \node at (2.15,1.63) {#1};
+  \end{tikzpicture}
+}
+
+\newcommand{\quonJointRelation}{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \draw[quon/boundary] (-.65,0) -- (-.65,2.5);
+    \draw[quon/boundary] (.65,0) -- (.65,2.5);
+    \draw[quon/boundary] (-.65,2.5) arc[start angle=180,end angle=0,x radius=.65,y radius=.2];
+    \draw[quon/boundary,dashed] (-.65,0) arc[start angle=180,end angle=360,x radius=.65,y radius=.2];
+    \draw[quon/box] (-.42,1.0) rectangle (.42,1.55);
+    \node at (0,1.28) {$T$};
+    \node at (1.25,1.25) {$=$};
+    \draw[quon/box] (1.8,.25) rectangle (2.8,.75);
+    \draw[quon/box] (1.8,1.0) rectangle (2.8,1.5);
+    \draw[quon/box] (1.8,1.75) rectangle (2.8,2.25);
+    \node at (2.3,.5) {$T$};
+    \node at (2.3,1.25) {$\alpha$};
+    \node at (2.3,2.0) {$\alpha^*$};
+  \end{tikzpicture}
+}
+
+\newcommand{\quonBasisZ}[1]{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \draw[quon/worldline] (0,0) .. controls (0,.75) and (.55,.75) .. (.55,0);
+    \draw[quon/worldline] (1.1,0) .. controls (1.1,.75) and (1.65,.75) .. (1.65,0);
+    \node[left] at (0,.38) {\scriptsize #1};
+    \node[right] at (1.65,.38) {\scriptsize $-#1$};
+  \end{tikzpicture}
+}
+
+\newcommand{\quonBasisX}[1]{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \draw[quon/worldline] (0,0) .. controls (0,1.0) and (1.65,1.0) .. (1.65,0);
+    \draw[quon/worldline] (.55,0) .. controls (.55,.45) and (1.1,.45) .. (1.1,0);
+    \node[left] at (0,.5) {\scriptsize #1};
+    \node[right] at (1.65,.5) {\scriptsize $-#1$};
+  \end{tikzpicture}
+}
+
+\newcommand{\quonBasisY}[1]{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \draw[quon/worldline] (0,0) .. controls (0,.85) and (1.1,.85) .. (1.1,0);
+    \draw[white,line width=3.3pt] (.55,0) .. controls (.55,.85) and (1.65,.85) .. (1.65,0);
+    \draw[quon/worldline] (.55,0) .. controls (.55,.85) and (1.65,.85) .. (1.65,0);
+    \node[left] at (0,.43) {\scriptsize #1};
+    \node[right] at (1.65,.43) {\scriptsize $-#1$};
+  \end{tikzpicture}
+}
+
+\newcommand{\quonPauliLine}[1]{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \foreach \x in {0,.35,.7,1.05}{\draw[quon/worldline] (\x,0) -- (\x,1.15);}
+    \node at (.52,-.28) {\scriptsize #1};
+  \end{tikzpicture}
+}
+
+\newcommand{\quonCliffordF}{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \draw[quon/worldline] (0,0) -- (1.25,1.25);
+    \draw[quon/worldline] (.42,0) -- (.83,1.25);
+    \draw[quon/worldline] (.83,0) -- (.42,1.25);
+    \quonOverLine{(1.25,0)}{(0,1.25)}
+    \node at (.62,-.3) {$F$};
+  \end{tikzpicture}
+}
+
+\newcommand{\quonCliffordG}{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \draw[quon/worldline] (0,0) -- (0,1.25);
+    \draw[quon/worldline] (.42,0) -- (.42,1.25);
+    \draw[quon/worldline] (.83,0) -- (1.25,1.25);
+    \quonOverLine{(1.25,0)}{(.83,1.25)}
+    \node at (.62,-.3) {$G$};
+  \end{tikzpicture}
+}
+
+\newcommand{\quonCNOT}{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \foreach \x/\c in {0/quonred,.3/quonred,.6/quonblue,.9/quonblue,2.15/quonblue,2.45/quonblue,2.75/quonred,3.05/quonred}{\draw[\c,line width=1.05pt] (\x,0) -- (\x,2.1);}
+    \draw[quonblue,line width=1.05pt] (.3,1.75) -- (2.15,1.1);
+    \quonOverLine[quonred]{(.9,1.62)}{(2.75,1.0)}
+    \draw[quonpurple,line width=1.05pt,dashed] (0,.45) -- (2.45,1.78);
+    \node at (3.65,1.05) {$=$};
+    \draw[quonblue,line width=1.05pt] (4.3,1.7) arc[start angle=180,end angle=0,x radius=.55,y radius=.18];
+    \draw[quonblue,line width=1.05pt] (5.65,1.7) arc[start angle=180,end angle=0,x radius=.55,y radius=.18];
+    \draw[quonred,line width=1.05pt] (4.1,.3) -- (6.2,1.7);
+    \quonOverLine[quonblue]{(4.25,1.7)}{(6.0,.3)}
+    \draw[quonpurple,line width=1.05pt,dashed] (4.55,.3) -- (5.75,1.7);
+  \end{tikzpicture}
+}
+
+\newcommand{\quonBells}{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \quonShellAt{0}{.45}{$B_+$}
+    \quonShellAt{2.25}{.45}{$B_-$}
+    \foreach \a/\b in {-0.45/1.8,-0.15/1.5,0.15/1.2,0.45/.9}{\quonOverLine{(\a,.45)}{(\b,.45)}}
+  \end{tikzpicture}
+}
+
+\newcommand{\quonTeleportation}{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \node at (-.25,1.8) {$\psi$};
+    \draw[quonred,line width=1.05pt] (0,1.75) -- (2.25,1.15);
+    \quonOverLine[quonblue]{(.45,.35)}{(2.25,.95)}
+    \draw[quonpurple,line width=1.05pt,dashed] (.75,.35) -- (2.85,1.75);
+    \quonShellAt{.85}{.35}{$B$}
+    \draw[quon/box] (2.2,.65) rectangle (3.0,1.85);
+    \node at (2.6,1.25) {\scriptsize Bell};
+    \draw[quon/worldline] (3.0,1.25) -- (3.65,1.25);
+    \draw[quon/box] (3.65,.95) rectangle (4.35,1.55);
+    \node at (4.0,1.25) {\scriptsize $X^aZ^b$};
+    \draw[quon/worldline] (4.35,1.25) -- (5.0,1.25);
+    \node at (5.25,1.25) {$\psi$};
+  \end{tikzpicture}
+}
+
+\newcommand{\quonSpider}[2]{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \foreach \p in {(0,1),(0,-1),(-.8,-.55),(.8,-.55),(-.8,.55),(.8,.55)}{\draw[quon/worldline] (0,0) -- \p;}
+    \ifx#1w\draw[quon/worldline,fill=white] (0,0) circle (.11);\else\filldraw[black] (0,0) circle (.11);\fi
+    \node at (0,-1.35) {\scriptsize #2};
+  \end{tikzpicture}
+}
+
+\newcommand{\quonSurfaceTangle}{%
+  \begin{tikzpicture}[baseline=-.5ex]
+    \draw[quonblue,line width=1.05pt] (-.8,0) arc[start angle=180,end angle=360,x radius=.8,y radius=.25];
+    \draw[quonblue,line width=1.05pt] (.8,0) arc[start angle=180,end angle=360,x radius=.8,y radius=.25];
+    \draw[quonblue,line width=1.05pt,dashed] (-1.25,0) arc[start angle=180,end angle=360,x radius=1.65,y radius=.48];
+    \draw[quonpurple,line width=1.05pt] (-.45,-.45) -- (.35,.75);
+    \quonOverLine[quonred]{(.95,-.45)}{(.15,.75)}
+    \draw[quon/box] (-.55,-.9) rectangle (.05,-.45);
+    \draw[quon/box] (.75,-.9) rectangle (1.35,-.45);
+    \draw[quon/box] (.1,.75) rectangle (.7,1.2);
+  \end{tikzpicture}
+}

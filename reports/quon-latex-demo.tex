@@ -1,0 +1,66 @@
+\documentclass[10pt]{article}
+\usepackage[margin=16mm]{geometry}
+\makeatletter
+\def\@currname{quon}
+\def\@currext{sty}
+\input{skills/quon-latex-graphs/assets/quon.sty}
+\makeatother
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+{\Large\bfseries General Quon Plotting Demo: LaTeX/TikZ}
+
+\vspace{1em}
+
+This demo uses the reusable \texttt{quon-latex-graphs} plotting asset, not the original paper source.
+
+\vspace{.8em}
+
+\textbf{Charged strings and one-quon bases}
+
+\vspace{.6em}
+\quonChargedPair{$k$}{$-k$}\hspace{2em}
+\quonCrossing{$k$}{$\ell$}\hspace{2em}
+\quonBasisZ{k}\hspace{1em}
+\quonBasisX{k}\hspace{1em}
+\quonBasisY{k}\hspace{2em}
+\quonPauliLine{$X$}\hspace{.8em}
+\quonPauliLine{$Y$}\hspace{.8em}
+\quonPauliLine{$Z$}
+
+\vspace{1.5em}
+\textbf{States, transformations, and relations}
+
+\vspace{.6em}
+\quonStateThree{$v_1$}{$v_2$}{$v_3$}
+
+\vspace{1.2em}
+\quonTransformation{$U$}
+
+\vspace{1.2em}
+\quonJointRelation
+
+\vspace{1.5em}
+\textbf{Gates and protocols}
+
+\vspace{.6em}
+\quonCliffordF\hspace{1.5em}
+\quonCliffordG\hspace{1.5em}
+\quonCNOT
+
+\vspace{1.5em}
+\quonTeleportation
+
+\newpage
+\textbf{Resources, algebra, and surfaces}
+
+\vspace{.6em}
+\quonBells\hspace{2em}
+\quonSpider{b}{COPY}\hspace{1.2em}
+\quonSpider{w}{SUM}\hspace{2em}
+\quonSurfaceTangle
+
+\end{document}

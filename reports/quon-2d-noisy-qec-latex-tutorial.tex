@@ -1,0 +1,274 @@
+\documentclass[10pt]{article}
+\usepackage[paperwidth=11.2in,paperheight=15.6in,margin=0.58in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\input{skills/quon-2d-latex-graphs/assets/quon2d.sty}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\newcommand{\twocol}[2]{%
+  \begin{minipage}[t]{0.55\linewidth}#1\end{minipage}\hfill
+  \begin{minipage}[t]{0.41\linewidth}\centering #2\end{minipage}\par\vspace{0.65em}
+}
+\newcommand{\tightformula}[1]{\[
+  \begin{gathered}#1\end{gathered}
+\]}
+\newcommand{\hands}[1]{%
+  \par\smallskip
+  \noindent\textbf{Hands-on check.} #1
+  \par\smallskip
+}
+\newcommand{\minihead}[1]{\par\smallskip\noindent\textbf{#1}\quad}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE Quon Graphs for VGQEC Codes: A Hands-on First Pass}\\[0.25em]
+  {\small For readers new to Quon diagrams, tensor networks, and quantum error-correcting codes}\\[0.45em]
+  \qtdPaperVGQECOverview[0.90\linewidth]
+
+  {\small Paper overview figure from the source asset.}
+\end{center}
+\newpage
+
+\section*{Step 0: What Problem Are We Solving?}
+
+A physical qubit is the noisy qubit available in hardware. A logical qubit is the protected qubit we want to store.
+An encoding map takes one logical qubit and spreads it over several physical qubits:
+\[
+  \mathcal E(a|0\rangle+b|1\rangle)=a|\text{code }0\rangle+b|\text{code }1\rangle .
+\]
+Noise acts on the physical qubits. A recovery map tries to bring the state back to the logical qubit. A quantum
+error-correcting code is useful when the encoded-and-recovered channel is better than doing nothing.
+
+VGQEC means variational graphical quantum error correction. The paper starts with a known code, draws it as a
+Quon graph, inserts tunable angles into selected graph crossings, and optimizes those angles for a noise model.
+
+\hands{Whenever you see a diagram in this tutorial, first ask three questions: how many physical qubits are shown,
+where are the tunable parameters, and which formula says what state the graph represents?}
+
+\section*{Step 1: Read Quon Diagrams Like a Tiny Tensor Network}
+
+A tensor network is a diagram for a large array of numbers. A leg is an index. Joining two legs means ``sum over the
+matching index.'' Open legs are the inputs or outputs that remain visible.
+
+Quon diagrams are more specialized. They use strings, charges, braids, and discs. You do not need full tensor-network
+machinery for this tutorial; keep this translation in mind:
+\[
+\begin{array}{ll}
+\text{disc} & \text{physical-qubit boundary},\\
+\text{string} & \text{internal wire of the graphical expression},\\
+\text{black dot} & \text{charge, changing the basis state or Pauli-like action},\\
+\text{crossing} & \text{local operation on two strings},\\
+\text{red label } \alpha & \text{variational parameter}.
+\end{array}
+\]
+Closed or internal string patterns contribute scalar factors, just as closed contractions do in a tensor network.
+
+\hands{In the paper overview figure, blue marks tell you where to start reading the strings, black dots are charge
+sites, red labels are tunable parameters, and the circuit panel translates the graph into gates.}
+
+\section*{Step 2: Learn the Two Primitives Used Here}
+
+\twocol{%
+The first primitive is a cap. In the simplified basis primer, an uncharged cap is the $|0\rangle$ basis state and the
+charged cap is the $|1\rangle$ basis state, up to the paper's normalization convention.
+
+The second primitive is a variable crossing:
+\[
+\text{crossing}(\alpha)=
+\frac{1+e^{i\alpha}}{2}\,\text{no-charge term}
++\frac{1-e^{i\alpha}}{2}\,\text{two-charge term}.
+\]
+This is the central VGQEC move. At $\alpha=0$, the second coefficient vanishes, so the crossing behaves like ordinary
+parallel strings. At $\alpha=-\pi/2$, the crossing behaves like the positive braid used in the paper, up to a global phase.
+}{%
+\qtdQuonBasisPrimer\par\vspace{1.2em}
+\qtdQuonCrossingPrimer
+}
+
+\hands{Before reading any VGQEC graph, rewrite it mentally as ``ordinary graph term plus charged correction term.''
+That one move explains why the three-qubit codewords gain two extra computational-basis strings.}
+
+\section*{Step 3: Build the Three-Qubit Repetition Code}
+
+The ordinary three-qubit repetition code encodes
+\[
+  \mathcal E(a|0\rangle+b|1\rangle)=a|000\rangle+b|111\rangle .
+\]
+The Quon graph has three discs, so it has three physical qubits. The graph with no added charges represents
+\[
+  \sqrt2|+\rangle_L=|000\rangle+|111\rangle ,
+\]
+and the graph with the indicated pair of charges represents
+\[
+  \sqrt2|-\rangle_L=|000\rangle-|111\rangle .
+\]
+
+\twocol{%
+This is the same code seen in a different basis. The computational logical states are recovered by
+\[
+|0\rangle_L=\frac{|+\rangle_L+|-\rangle_L}{\sqrt2},\qquad
+|1\rangle_L=\frac{|+\rangle_L-|-\rangle_L}{\sqrt2}.
+\]
+}{%
+\qtdThreeQubitRepetitionGraph\qquad\qtdThreeQubitChargedGraph
+}
+
+\hands{Point to the three discs and label them as physical qubits 1, 2, and 3. Then point to the charged version and
+say what changed: the graph topology is the same, but a charge pair has been added.}
+
+\section*{Step 4: See Stabilizers as Cycles}
+
+\twocol{%
+A stabilizer is an operator that leaves every valid encoded state unchanged. For the three-qubit repetition code,
+examples are $Z_1Z_2$, $Z_2Z_3$, and $Z_1Z_3$.
+
+In the Quon graph, a stabilizer appears as a boundary cycle. If the cycle goes between discs 1 and 3, adding charge
+pairs along that cycle gives
+\[
+  O_L=Z_1Z_3 .
+\]
+The operator stabilizes the state because every edge in the cycle receives two charges, and paired charges cancel in
+the Quon rules.
+}{%
+\qtdThreeQubitCycleStabilizer
+}
+
+\hands{Follow the orange cycle with your finger or cursor. The useful fact is not the exact curve shape; it is that
+the cycle touches the two qubit boundaries and its charges cancel in pairs.}
+
+\section*{Step 5: Three-Qubit VGQEC Code Hands-on}
+
+\twocol{%
+The three-qubit VGQEC graph replaces one part of the repetition graph with a variable crossing $\alpha$. Use the
+crossing rule from Step 2. The codewords become
+\[
+\begin{aligned}
+|0\rangle_L&=\frac{1+e^{i\alpha}}2|000\rangle+\frac{1-e^{i\alpha}}2|011\rangle,\\
+|1\rangle_L&=\frac{1+e^{i\alpha}}2|111\rangle+\frac{1-e^{i\alpha}}2|100\rangle .
+\end{aligned}
+\]
+These formulas are the first place where the diagram becomes a practical design tool. Tuning one red parameter
+changes how much of the original repetition-code state remains and how much charged correction is mixed in.
+}{%
+\qtdThreeQubitVGQECGraph
+}
+
+For amplitude damping noise, the supplement reports the optimized family $\alpha=-\pi/2+k\pi$. Choosing
+$\alpha=-\pi/2$ and ignoring a global phase gives
+\[
+|0\rangle_L=\frac{|000\rangle+i|011\rangle}{\sqrt2},\qquad
+|1\rangle_L=\frac{i|100\rangle+|111\rangle}{\sqrt2}.
+\]
+The optimized code is also a stabilizer code, with generators $Z_1Y_2X_3$ and $Z_1X_2Y_3$.
+
+\hands{Set $\alpha=0$ in the codeword formulas. The charged terms disappear and the original repetition code returns.
+Then set $\alpha=-\pi/2$ and verify that both terms have equal magnitude.}
+
+\section*{Step 6: Five-Qubit $[[5,1,3]]$ Code Hands-on}
+
+The five-qubit code encodes one logical qubit into five physical qubits and corrects any one-qubit error. The notation
+$[[5,1,3]]$ means: five physical qubits, one logical qubit, and distance three, which is enough to correct one arbitrary
+single-qubit error.
+
+The stabilizer generators used in the supplement are
+\[
+\begin{gathered}
+X_2Z_3Z_4X_5,\quad X_1X_3Z_4Z_5,\\
+Z_1X_2X_4Z_5,\quad Z_1Z_2X_3X_5 .
+\end{gathered}
+\]
+
+\twocol{%
+The Quon graph is the complete graph on five discs, $K_5$. The logical state with no charges is
+$\sqrt2|0\rangle_L$; the version with all charges is $\sqrt2|1\rangle_L$.
+
+\hands{Count the discs before counting edges. The five discs are the five physical qubits. The many edges encode
+correlations; they are not five extra qubits.}
+}{%
+\qtdFiveQubitCodeGraph
+}
+
+\section*{Step 7: Match One Five-Qubit Stabilizer to One Cycle}
+
+\twocol{%
+The supplement explains the cycle
+\[
+  L_1:2\to4\to3\to5\to2 .
+\]
+Adding charge pairs on this orange cycle gives
+\[
+  O_{L_1}=X_2Z_3Z_4X_5 .
+\]
+This is the first stabilizer in the five-qubit list. The important condition is that the cycle has even length. For this
+code, even cycles are the cycles that do not enclose the logical qubit in the corresponding encoding graph.
+}{%
+\qtdFiveQubitCycleLone
+}
+
+\hands{Read the operator from the cycle as an instruction: qubit 2 gets $X$, qubits 3 and 4 get $Z$, and qubit 5 gets
+$X$. Then compare it with the first stabilizer generator.}
+
+\section*{Step 8: Five-Qubit VGQEC Code Hands-on}
+
+\twocol{%
+The five-qubit VGQEC graph replaces five crossings with parameters $\alpha_1,\ldots,\alpha_5$. Now the graph is a
+family of codes, not a single code.
+
+Two parameter choices anchor the family:
+\[
+\alpha_i=-\pi/2\ \text{for all }i \quad\Rightarrow\quad [[5,1,3]]\text{ side},
+\]
+\[
+\alpha_i=0\ \text{for all }i \quad\Rightarrow\quad \text{five-qubit repetition side in the } |+\rangle,|-\rangle\text{ basis}.
+\]
+}{%
+\qtdFiveQubitVGQECGraph
+}
+
+The encoding circuit is read as
+\[
+  \mathcal E=U_{\mathcal E}\circ \mathcal E_c .
+\]
+Here $\mathcal E_c$ is the fixed encoder for the base code, and $U_{\mathcal E}$ is the variational circuit generated
+by the parameterized graph. The paper uses graphical rules for $R_X$ and $R_{ZZ}$ to justify this circuit. Applying
+the inverse of $U_{\mathcal E}$ cancels the corresponding variable crossings and reduces the logical graph to product
+states such as five copies of $|+\rangle$.
+
+\hands{Do not try to memorize the full five-parameter graph at once. First locate the five red parameter labels. Then
+remember the two endpoints of the family: all zero gives the repetition-code side, all $-\pi/2$ gives the $[[5,1,3]]$ side.}
+
+\clearpage
+\section*{Paper Circuit Reference}
+
+The paper's five-qubit VGQEC encoding circuit is included here as a source-asset reference. The hands-on reading rule
+from Step 8 is that the encoder is a fixed code encoder followed by a variational circuit generated by the red graph
+parameters.
+
+\begin{center}
+\qtdFiveQubitEncodingCircuit[0.78\linewidth]
+\end{center}
+
+\clearpage
+
+\section*{Step 9: What to Remember}
+
+Quon diagrams are useful here because they turn code design into local graphical moves:
+\[
+\begin{array}{ll}
+\text{discs} & \text{how many physical qubits are used},\\
+\text{charges} & \text{logical states and Pauli-like actions},\\
+\text{cycles} & \text{stabilizers},\\
+\text{variable crossings} & \text{trainable code families},\\
+\text{circuit identities} & \text{translation from graph to gates}.
+\end{array}
+\]
+The three-qubit example shows a one-parameter deformation tailored to amplitude damping noise. The five-qubit
+example shows a five-parameter deformation that interpolates between a repetition code and the $[[5,1,3]]$ code.
+
+\minihead{Drawing rule for future demos.}
+Keep formulas outside dense graph canvases, label what each color means, and keep each diagram tied to one reading
+task. A reader should never have to guess whether a red mark is a fault, a parameter, or a syndrome.
+
+\end{document}

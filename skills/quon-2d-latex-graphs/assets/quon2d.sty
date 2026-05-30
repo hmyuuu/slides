@@ -1,0 +1,823 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{quon2d}[2026/05/27 2D Quon dot-encoder TikZ helpers]
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\usetikzlibrary{calc,intersections}
+
+\definecolor{qtdblue}{HTML}{0000FF}
+\definecolor{qtdcyan}{HTML}{008C95}
+\definecolor{qtdfill}{HTML}{EAF7FA}
+\definecolor{qtdgray}{HTML}{777777}
+\definecolor{qtdred}{HTML}{FF0000}
+\definecolor{qtdgreen}{HTML}{A7D7A9}
+\definecolor{qtdpink}{HTML}{E7AAA7}
+\definecolor{qtdorange}{HTML}{FFA500}
+
+\tikzset{
+  qtd/frame/.style={draw=qtdcyan,dashed,line width=.65pt,fill=qtdfill},
+  qtd/boundary/.style={qtdblue,line width=1.0pt,line cap=round},
+  qtd/manifold/.style={draw=qtdblue,line width=1.0pt,fill=qtdfill},
+  qtd/worldline/.style={black,line width=.72pt,line cap=round},
+  qtd/tracking/.style={qtdred,line width=.82pt,line cap=round},
+  qtd/leg/.style={qtdgray,line width=3.0pt,line cap=round},
+  qtd/thinleg/.style={qtdgray,line width=1.5pt,line cap=round},
+  qtd/tensor/.style={draw=qtdgray,line width=.7pt,fill=white},
+  qtd/value0/.style={draw=qtdgray,line width=.55pt,fill=white},
+  qtd/value1/.style={draw=black,line width=.55pt,fill=black},
+  qtd/tableline/.style={black,line width=.65pt,line cap=round},
+  qtd/tablegap/.style={white,line width=3.0pt,line cap=round},
+  qtd/error/.style={qtdred,line width=.82pt,fill=qtdred},
+  qtd/syndrome/.style={draw=qtdblue,line width=.82pt,fill=white},
+  qtd/check/.style={draw=qtdgray,line width=.55pt,fill=white},
+  qtd/classical/.style={qtdgray,line width=.55pt,dashed},
+  qtd/codecycle/.style={qtdorange,line width=.95pt,line cap=round},
+  qtd/param/.style={draw=qtdred,line width=.7pt,fill=white},
+}
+
+\newcommand{\qtdFilledDot}[2]{\filldraw[black] (#1,#2) circle (.045);}
+\newcommand{\qtdOpenDot}[2]{\draw[qtd/worldline,fill=white] (#1,#2) circle (.055);}
+\newcommand{\qtdTableLine}[1]{\draw[qtd/tableline] (#1,0)--(#1,.8);}
+\newcommand{\qtdTableDot}[2]{\node at (#1,#2) [circle,fill,inner sep=1pt] {};}
+\newcommand{\qtdTableLabel}[3][-.2]{\node at (#2,#1) {\scriptsize $#3$};}
+
+\newcommand{\qtdTableIdentity}{%
+  \begin{tikzpicture}[baseline=-.45cm]
+    \foreach \x in {-1.2,-.8,.8,1.2}{\qtdTableLine{\x}}
+    \node at (0.05,.4) {$\cdots$};
+    \qtdTableLabel{-1.2}{1}
+    \qtdTableLabel{-.8}{2}
+    \qtdTableLabel{.05}{\cdots}
+    \qtdTableLabel{1.2}{2n}
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdTableMajorana}{%
+  \begin{tikzpicture}[baseline=-.45cm]
+    \foreach \x in {-1.2,-.4,0,.4,1.2}{\qtdTableLine{\x}}
+    \node at (-.75,.4) {$\cdots$};
+    \node at (.85,.4) {$\cdots$};
+    \qtdTableDot{0}{.4}
+    \qtdTableLabel{-1.2}{1}
+    \qtdTableLabel{-.6}{\cdots}
+    \qtdTableLabel{0}{j}
+    \qtdTableLabel{.6}{\cdots}
+    \qtdTableLabel{1.2}{2n}
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdTableParity}{%
+  \begin{tikzpicture}[baseline=-.45cm]
+    \foreach \x in {-1.2,-.4,0,.6,1,1.8}{\qtdTableLine{\x}}
+    \node at (-.75,.4) {$\cdots$};
+    \node at (1.45,.4) {$\cdots$};
+    \qtdTableDot{0}{.4}
+    \qtdTableDot{.6}{.4}
+    \qtdTableLabel{-1.2}{1}
+    \qtdTableLabel{-.6}{\cdots}
+    \qtdTableLabel{0}{j}
+    \qtdTableLabel{.6}{j+1}
+    \qtdTableLabel{1.3}{\cdots}
+    \qtdTableLabel{1.8}{2n}
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdTableGlobalParity}{%
+  \begin{tikzpicture}[baseline=-.45cm]
+    \foreach \x in {-1.2,-.8,-.4,0,1.4,1.8}{%
+      \qtdTableLine{\x}
+      \qtdTableDot{\x}{.4}
+    }
+    \node at (.75,.4) {$\cdots$};
+    \qtdTableLabel{-1.2}{1}
+    \qtdTableLabel{-.8}{2}
+    \qtdTableLabel{-.4}{3}
+    \qtdTableLabel{0}{4}
+    \qtdTableLabel{.75}{\cdots}
+    \qtdTableLabel{1.8}{2n}
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdTableKetVac}{%
+  $2^{-n/4}$\,%
+  \begin{tikzpicture}[baseline=-.1cm]
+    \foreach \x in {0,.8,2.05}{\draw[qtd/tableline] (\x,0) arc (180:0:.3);}
+    \node at (1.75,.1) {$\cdots$};
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdTableKetState}{%
+  $2^{-n/4}$\,%
+  \begin{tikzpicture}[baseline=-.3cm]
+    \foreach \x in {0,.8,2.05}{\draw[qtd/tableline] (\x,0) arc (180:0:.3);}
+    \foreach \x in {0,.6,.8,1.4,2.05,2.65}{\draw[qtd/tableline] (\x,0)--(\x,-.4);}
+    \qtdTableDot{0}{-.25}
+    \qtdTableDot{.8}{-.15}
+    \qtdTableDot{2.05}{-.05}
+    \node at (-.2,-.25) {\scriptsize $p_1$};
+    \node at (.5,-.15) {\scriptsize $p_2$};
+    \node at (1.8,-.05) {\scriptsize $p_n$};
+    \node at (1.75,-.28) {$\cdots$};
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdTableBraVac}{%
+  $2^{-n/4}$\,%
+  \begin{tikzpicture}[baseline=.05cm]
+    \foreach \x in {0,.8,2.05}{\draw[qtd/tableline] (\x,0) arc (-180:0:.3);}
+    \node at (1.75,-.1) {$\cdots$};
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdTableBraState}{%
+  $2^{-n/4}$\,%
+  \begin{tikzpicture}[baseline=-.25cm]
+    \foreach \x in {0,.8,2.05}{\draw[qtd/tableline] (\x,-.4) arc (-180:0:.3);}
+    \foreach \x in {0,.6,.8,1.4,2.05,2.65}{\draw[qtd/tableline] (\x,0)--(\x,-.4);}
+    \qtdTableDot{0}{-.15}
+    \qtdTableDot{.8}{-.25}
+    \qtdTableDot{2.05}{-.35}
+    \node at (-.2,-.15) {\scriptsize $p_1$};
+    \node at (.5,-.25) {\scriptsize $p_2$};
+    \node at (1.8,-.35) {\scriptsize $p_n$};
+    \node at (1.75,-.08) {$\cdots$};
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdTablePairCreation}{%
+  \begin{tikzpicture}[baseline=-.45cm]
+    \foreach \x in {-1.2,-.9,-.1,1.1,1.9}{\qtdTableLine{\x}}
+    \draw[qtd/tableline] (.2,0) arc (180:0:.3);
+    \node at (-.475,.4) {$\cdots$};
+    \node at (1.525,.4) {$\cdots$};
+    \qtdTableLabel{-1.2}{1}
+    \qtdTableLabel{-.9}{2}
+    \qtdTableLabel{.2}{j}
+    \qtdTableLabel{.8}{j+1}
+    \qtdTableLabel{1.9}{2n}
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdTablePairAnnihilation}{%
+  \begin{tikzpicture}[baseline=-.28cm]
+    \foreach \x in {-1.2,-.9,-.1,1.1,1.9}{\qtdTableLine{\x}}
+    \draw[qtd/tableline] (.2,.8) arc (-180:0:.3);
+    \node at (-.475,.4) {$\cdots$};
+    \node at (1.525,.4) {$\cdots$};
+    \qtdTableLabel[1]{-1.2}{1}
+    \qtdTableLabel[1]{-.9}{2}
+    \qtdTableLabel[1]{.2}{j}
+    \qtdTableLabel[1]{.8}{j+1}
+    \qtdTableLabel[1]{1.9}{2n}
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdTablePositiveBraid}{%
+  \begin{tikzpicture}[baseline=-.45cm]
+    \foreach \x in {-1,-.3,1.1,1.8}{\qtdTableLine{\x}}
+    \draw[qtd/tableline] (0,0)--(.8,.8);
+    \draw[qtd/tablegap] (0,.8)--(.8,0);
+    \draw[qtd/tableline] (0,.8)--(.3,.5);
+    \draw[qtd/tableline] (.8,0)--(.5,.3);
+    \node at (-.65,.4) {$\cdots$};
+    \node at (1.5,.4) {$\cdots$};
+    \qtdTableLabel{-1}{1}
+    \qtdTableLabel{-.5}{\cdots}
+    \qtdTableLabel{0}{j}
+    \qtdTableLabel{.8}{j+1}
+    \qtdTableLabel{1.4}{\cdots}
+    \qtdTableLabel{1.8}{2n}
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdTableNegativeBraid}{%
+  \begin{tikzpicture}[baseline=-.45cm]
+    \foreach \x in {-1,-.3,1.1,1.8}{\qtdTableLine{\x}}
+    \draw[qtd/tableline] (.8,0)--(0,.8);
+    \draw[qtd/tablegap] (0,0)--(.8,.8);
+    \draw[qtd/tableline] (0,0)--(.3,.3);
+    \draw[qtd/tableline] (.5,.5)--(.8,.8);
+    \node at (-.65,.4) {$\cdots$};
+    \node at (1.5,.4) {$\cdots$};
+    \qtdTableLabel{-1}{1}
+    \qtdTableLabel{-.5}{\cdots}
+    \qtdTableLabel{0}{j}
+    \qtdTableLabel{.8}{j+1}
+    \qtdTableLabel{1.4}{\cdots}
+    \qtdTableLabel{1.8}{2n}
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdTableScattering}{%
+  \begin{tikzpicture}[baseline=-.45cm]
+    \foreach \x in {-1,-.3,1.1,1.8}{\qtdTableLine{\x}}
+    \draw[qtd/tableline] (0,0)--(.2,.2);
+    \draw[qtd/tableline] (.6,.6)--(.8,.8);
+    \draw[qtd/tableline] (.8,0)--(.6,.2);
+    \draw[qtd/tableline] (.2,.6)--(0,.8);
+    \draw[qtd/tableline,fill=white] (.4,.4) circle (.285);
+    \node at (.4,.4) {\scriptsize $\theta_{\updownarrow}$};
+    \node at (-.65,.4) {$\cdots$};
+    \node at (1.5,.4) {$\cdots$};
+    \qtdTableLabel{-1}{1}
+    \qtdTableLabel{-.5}{\cdots}
+    \qtdTableLabel{0}{j}
+    \qtdTableLabel{.8}{j+1}
+    \qtdTableLabel{1.4}{\cdots}
+    \qtdTableLabel{1.8}{2n}
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdDrawBasisEncoder}[3]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[qtdgray,opacity=.55] (-.75,0) arc (180:0:.75) -- cycle;
+    \draw[qtd/boundary] (-.75,0) arc (180:0:.75);
+    \draw[qtd/worldline] (-.55,0) arc (180:0:.55);
+    \draw[qtd/worldline] (-.32,0) arc (180:0:.32);
+    \draw[qtd/leg] (0,.75) -- (0,1.38);
+    \foreach \x in {-.45,-.15,.15,.45}{\draw[qtd/worldline] (\x,0) -- (\x,-.38);}
+    \draw[qtd/worldline] (0,0) -- (.56,0);
+    \ifnum#3=1
+      \qtdFilledDot{-.45}{.08}
+      \qtdFilledDot{-.15}{.26}
+      \qtdOpenDot{.24}{.02}
+      \qtdOpenDot{.46}{.02}
+    \else
+      \qtdOpenDot{-.45}{.08}
+      \qtdOpenDot{-.15}{.26}
+      \qtdOpenDot{.24}{.02}
+      \qtdOpenDot{.46}{.02}
+    \fi
+  \end{scope}
+}
+
+\newcommand{\qtdBasisEncoder}[1]{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \qtdDrawBasisEncoder{0}{0}{#1}
+  \end{tikzpicture}
+}
+
+\newcommand{\qtdBasisDictionary}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \node at (-.65,.65) {$j=0$};
+    \qtdDrawBasisEncoder{.55}{0}{0}
+    \node at (2.0,.65) {$j=1$};
+    \qtdDrawBasisEncoder{3.2}{0}{1}
+  \end{tikzpicture}
+}
+
+\newcommand{\qtdMajoranaDotDictionary}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \foreach \x in {0,.3,.6,1.2,1.5,1.8,2.4,2.7,3.0,3.3}{\draw[qtd/worldline] (\x,0) -- (\x,1.1);}
+    \qtdFilledDot{.6}{.55}
+    \qtdFilledDot{1.2}{.55}
+    \qtdFilledDot{1.8}{.55}
+    \foreach \x in {2.4,2.7,3.0,3.3}{\qtdFilledDot{\x}{.55}}
+    \node at (.3,-.28) {\scriptsize $\gamma_j$};
+    \node at (1.5,-.28) {\scriptsize $i\gamma_j\gamma_{j+1}$};
+    \node at (2.85,-.28) {\scriptsize $\hat P$};
+  \end{tikzpicture}
+}
+
+\newcommand{\qtdPairDotsToBraid}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \draw[qtd/worldline] (0,0)--(0,1.15);
+    \draw[qtd/worldline] (.35,0)--(.35,1.15);
+    \draw[qtd/worldline] (1.05,0)--(1.05,1.15);
+    \draw[qtd/worldline] (1.4,0)--(1.4,1.15);
+    \qtdFilledDot{0}{.58}
+    \qtdFilledDot{1.4}{.58}
+    \node at (.7,.58) {$\cdots$};
+    \node at (1.85,.58) {$=$};
+    \draw[qtd/worldline] (2.3,0)--(2.3,1.15);
+    \draw[qtd/worldline] (2.65,0)--(2.65,1.15);
+    \draw[qtd/worldline] (3.35,0)--(3.35,1.15);
+    \draw[qtd/worldline] (3.7,0) .. controls (3.25,.25) and (2.45,.3) .. (2.45,.58)
+      .. controls (2.45,.86) and (3.25,.9) .. (3.7,1.15);
+    \qtdFilledDot{2.3}{.58}
+    \qtdFilledDot{2.1}{.58}
+    \node at (3.0,.58) {$\cdots$};
+    \node at (4.15,.58) {$\sim$};
+    \draw[qtd/worldline] (4.7,0)--(4.7,1.15);
+    \draw[qtd/worldline] (5.05,0)--(5.05,1.15);
+    \draw[qtd/worldline] (5.75,0)--(5.75,1.15);
+    \draw[qtd/worldline] (6.1,0) .. controls (5.55,.42) and (4.95,.52) .. (4.7,.58)
+      .. controls (4.95,.64) and (5.55,.72) .. (6.1,1.15);
+    \node at (5.38,.58) {\scriptsize $\cdots$};
+  \end{tikzpicture}
+}
+
+\newcommand{\qtdOneLegZero}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \draw[qtd/frame] (-.95,-.55) rectangle (.95,1.55);
+    \node at (-.78,1.35) {\scriptsize $\downarrow$};
+    \fill[qtd/manifold] (-.72,0) arc (180:0:.72) -- cycle;
+    \draw[qtd/tracking] (-.48,0) arc (180:0:.48);
+    \draw[qtd/worldline] (-.28,0) arc (180:0:.28);
+    \qtdDrawBasisEncoder{0}{0}{0}
+  \end{tikzpicture}
+}
+
+\newcommand{\qtdTwoLegIdentity}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \draw[qtd/frame] (-.95,-.85) rectangle (.95,2.05);
+    \node at (-.78,1.83) {\scriptsize $\downarrow$};
+    \fill[qtdfill] (-.7,0) rectangle (.7,1.2);
+    \draw[qtd/boundary] (-.7,0)--(-.7,1.2);
+    \draw[qtd/boundary] (.7,0)--(.7,1.2);
+    \draw[qtd/boundary] (-.7,1.2) arc (180:0:.7);
+    \draw[qtd/boundary] (.7,0) arc (0:-180:.7);
+    \draw[qtd/tracking] (-.5,0)--(-.5,1.2);
+    \draw[qtd/worldline] (-.25,0)--(-.25,1.2);
+    \draw[qtd/worldline] (.25,0)--(.25,1.2);
+    \draw[qtd/tracking] (.5,0)--(.5,1.2);
+    \qtdDrawBasisEncoder{0}{1.2}{0}
+    \begin{scope}[yscale=-1,shift={(0,0)}]\qtdDrawBasisEncoder{0}{0}{0}\end{scope}
+  \end{tikzpicture}
+}
+
+\newcommand{\qtdTwoLegX}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \draw[qtd/frame] (-.95,-.85) rectangle (.95,2.05);
+    \node at (-.78,1.83) {\scriptsize $\downarrow$};
+    \fill[qtdfill] (-.7,0) rectangle (.7,1.2);
+    \draw[qtd/boundary] (-.7,0)--(-.7,1.2);
+    \draw[qtd/boundary] (.7,0)--(.7,1.2);
+    \draw[qtd/boundary] (-.7,1.2) arc (180:0:.7);
+    \draw[qtd/boundary] (.7,0) arc (0:-180:.7);
+    \draw[qtd/tracking] (-.5,0)--(.5,1.2);
+    \draw[qtd/worldline] (-.25,0)..controls(-.1,.55)and(.1,.65)..(.25,1.2);
+    \draw[qtd/worldline] (.25,0)..controls(.1,.55)and(-.1,.65)..(-.25,1.2);
+    \draw[qtd/tracking] (.5,0)--(-.5,1.2);
+    \qtdDrawBasisEncoder{0}{1.2}{1}
+    \begin{scope}[yscale=-1,shift={(0,0)}]\qtdDrawBasisEncoder{0}{0}{1}\end{scope}
+  \end{tikzpicture}
+}
+
+\newcommand{\qtdTwoLegZRotation}[1]{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \draw[qtd/frame] (-.95,-.85) rectangle (.95,2.05);
+    \node at (-.78,1.83) {\scriptsize $\downarrow$};
+    \fill[qtdfill] (-.7,0) rectangle (.7,1.2);
+    \draw[qtd/boundary] (-.7,0)--(-.7,1.2);
+    \draw[qtd/boundary] (.7,0)--(.7,1.2);
+    \draw[qtd/boundary] (-.7,1.2) arc (180:0:.7);
+    \draw[qtd/boundary] (.7,0) arc (0:-180:.7);
+    \draw[qtd/tracking] (-.5,0)--(-.5,1.2);
+    \draw[qtd/tracking] (.5,0)--(.5,1.2);
+    \draw[qtd/worldline] (-.22,0)..controls(-.18,.52)and(-.08,.68)..(-.16,.96);
+    \draw[qtd/worldline] (.22,0)..controls(.18,.52)and(.08,.68)..(.16,.96);
+    \draw[qtd/worldline] (0,.62) circle (.23);
+    \node at (0,.62) {\scriptsize #1};
+    \qtdDrawBasisEncoder{0}{1.2}{1}
+    \begin{scope}[yscale=-1,shift={(0,0)}]\qtdDrawBasisEncoder{0}{0}{1}\end{scope}
+  \end{tikzpicture}
+}
+
+\newcommand{\qtdParityTensor}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \draw[qtd/frame] (-1.25,-.9) rectangle (1.55,2.0);
+    \node at (-1.03,1.76) {\scriptsize $\downarrow$};
+    \fill[qtdfill] (-.55,0)--(0,1.05)--(.95,0)--cycle;
+    \draw[qtd/boundary] (-.55,0)--(0,1.05)--(.95,0);
+    \draw[qtd/boundary] (-.2,0) arc (180:0:.25);
+    \draw[qtd/tracking] (-.36,0)..controls(-.1,.45)and(.15,.65)..(.3,1.05);
+    \draw[qtd/tracking] (.78,0)..controls(.52,.45)and(.25,.65)..(.08,1.05);
+    \draw[qtd/tracking] (-.05,0)..controls(.25,-.25)and(.55,-.25)..(.78,0);
+    \draw[qtd/worldline] (-.18,0)..controls(.05,.28)and(.2,.6)..(.44,1.05);
+    \draw[qtd/worldline] (.6,0)..controls(.38,.3)and(.23,.6)..(-.06,1.05);
+    \node[qtd/tensor,circle,inner sep=1.2pt] at (.18,.5) {\scriptsize $P$};
+    \qtdDrawBasisEncoder{.18}{1.05}{0}
+    \begin{scope}[rotate=235,shift={(-.52,.05)}]\qtdDrawBasisEncoder{0}{0}{0}\end{scope}
+    \begin{scope}[rotate=-55,shift={(.95,.05)}]\qtdDrawBasisEncoder{0}{0}{0}\end{scope}
+  \end{tikzpicture}
+}
+
+\newcommand{\qtdPlanarTensor}[1]{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \draw[qtd/frame] (-1.55,-.85) rectangle (1.55,1.4);
+    \node at (-1.35,1.18) {\scriptsize $\downarrow$};
+    \draw[qtd/tensor,fill=qtdgray!25] (-.85,.15) rectangle (.85,.78);
+    \node at (0,.47) {$#1$};
+    \foreach \x in {-.55,.55}{%
+      \draw[qtd/leg] (\x,.78)--(\x,1.22);
+      \draw[qtd/leg] (\x,.15)--(\x,-.3);
+      \qtdFilledDot{\x}{.78}
+      \qtdFilledDot{\x}{.15}
+    }
+    \draw[qtd/boundary] (-1.1,-.05)--(-1.1,1.0)--(1.1,1.0)--(1.1,-.05);
+  \end{tikzpicture}
+}
+
+\newcommand{\qtdLegBending}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \draw[qtd/frame] (-.75,-.55) rectangle (.75,1.45);
+    \draw[qtd/tensor,fill=qtdgray!20] (-.35,.1) rectangle (.35,.55);
+    \node at (0,.33) {$f$};
+    \draw[qtd/leg] (0,.55)--(0,1.15);
+    \qtdFilledDot{0}{.55}
+    \node at (1.05,.48) {$=$};
+    \draw[qtd/frame] (1.35,-.55) rectangle (2.85,1.45);
+    \draw[qtd/tensor,fill=qtdgray!20] (1.75,.1) rectangle (2.45,.55);
+    \node at (2.1,.33) {$f$};
+    \draw[qtd/leg] (2.1,.55) .. controls (2.1,1.05) and (2.55,1.05) .. (2.55,.25);
+    \qtdFilledDot{2.1}{.55}
+  \end{tikzpicture}
+}
+
+\newcommand{\qtdTensorContraction}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \draw[qtd/frame] (-1.55,-.85) rectangle (1.55,1.4);
+    \node at (-1.35,1.18) {\scriptsize $\downarrow$};
+    \draw[qtd/tensor,fill=qtdgray!25] (-.85,.15) rectangle (.85,.78);
+    \node at (0,.47) {$g$};
+    \foreach \x in {-.55,.55}{%
+      \draw[qtd/leg] (\x,.78)--(\x,1.22);
+      \draw[qtd/leg] (\x,.15)--(\x,-.3);
+      \qtdFilledDot{\x}{.78}
+      \qtdFilledDot{\x}{.15}
+    }
+    \draw[qtd/boundary] (-1.1,-.05)--(-1.1,1.0)--(1.1,1.0)--(1.1,-.05);
+    \node at (2.0,.35) {$\longrightarrow$};
+    \begin{scope}[shift={(3.1,0)}]
+      \draw[qtd/frame] (-1.55,-.85) rectangle (1.75,1.4);
+      \node at (-1.35,1.18) {\scriptsize $\downarrow$};
+      \draw[qtd/tensor,fill=qtdgray!25] (-.95,.12) rectangle (1.05,.8);
+      \node at (.05,.46) {$g$};
+      \draw[qtd/boundary] (-1.2,-.1)--(-1.2,1.05)--(1.35,1.05)--(1.35,-.1);
+      \draw[qtd/boundary] (.35,.18) circle (.27);
+      \draw[qtd/tracking] (.08,.18) arc (180:540:.27);
+      \draw[qtd/leg] (-.7,.8)--(-.7,1.22);
+      \draw[qtd/leg] (.8,.12)--(.8,-.3);
+      \qtdFilledDot{-.7}{.8}
+      \qtdFilledDot{.8}{.12}
+    \end{scope}
+  \end{tikzpicture}
+}
+
+\newcommand{\qtdPuncturedMatchgate}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \draw[qtd/frame] (-1.4,-.9) rectangle (1.4,1.45);
+    \node at (-1.2,1.23) {\scriptsize $\downarrow$};
+    \fill[qtdfill] (-1.05,-.55) rectangle (1.05,1.05);
+    \draw[qtd/boundary] (-1.05,-.55)--(-1.05,1.05)--(1.05,1.05)--(1.05,-.55)--cycle;
+    \draw[qtd/boundary] (-.18,.25) circle (.3);
+    \draw[qtd/tracking] (-.82,-.55)--(-.82,1.05);
+    \draw[qtd/tracking] (.82,-.55)--(.82,1.05);
+    \draw[qtd/tracking] (-.45,.25) arc (180:540:.3);
+    \draw[qtd/worldline] (-.42,-.55)..controls(-.1,.05)and(.2,.4)..(.58,1.05);
+    \draw[qtd/worldline] (.52,-.55)..controls(.1,.05)and(-.2,.4)..(-.58,1.05);
+    \qtdFilledDot{-.42}{-.25}
+    \qtdFilledDot{.58}{.75}
+  \end{tikzpicture}
+}
+
+\newcommand{\qtdTimeDirectionDots}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \draw[qtd/worldline] (-.35,.2)..controls(-.7,.85)and(.7,.85)..(.35,.2)
+      ..controls(.7,-.45)and(-.7,-.45)..(-.35,.2);
+    \qtdFilledDot{-.32}{.35}
+    \qtdFilledDot{.32}{.35}
+    \draw[->,qtd/boundary] (.8,.85)--(.8,.25);
+    \node at (1.25,.2) {$\ne$};
+    \begin{scope}[shift={(2.0,.1)},rotate=65]
+      \draw[qtd/worldline] (-.35,.2)..controls(-.7,.85)and(.7,.85)..(.35,.2)
+        ..controls(.7,-.45)and(-.7,-.45)..(-.35,.2);
+      \qtdFilledDot{-.32}{.35}
+      \qtdFilledDot{.32}{.35}
+    \end{scope}
+    \draw[->,qtd/boundary] (3.05,.95)--(3.05,.35);
+  \end{tikzpicture}
+}
+
+\newcommand{\qtdErrorDot}[2]{\filldraw[qtd/error] (#1,#2) circle (.065);}
+\newcommand{\qtdSyndromeDot}[2]{\draw[qtd/syndrome] (#1,#2) circle (.095);}
+
+\newcommand{\qtdNoisyCircuitSlice}{%
+  \begin{tikzpicture}[baseline=-.4ex,x=.9cm,y=.9cm]
+    \draw[qtd/frame] (-.45,-.42) rectangle (5.8,3.1);
+    \draw[->,qtd/boundary] (-.2,2.85)--(-.2,2.25);
+    \node at (.18,2.82) {\scriptsize time};
+    \foreach \x/\lab in {0/{1},1/{2},2/{j},3/{j+1},4.2/{2n-1},5.3/{2n}}{%
+      \draw[qtd/worldline] (\x,0)--(\x,2.55);
+      \node at (\x,-.25) {\scriptsize $\lab$};
+    }
+    \foreach \y in {.65,1.55,2.25}{\draw[qtd/classical] (-.1,\y)--(5.45,\y);}
+    \draw[qtd/tableline] (2,1.02)--(3,1.78);
+    \draw[qtd/tablegap] (2,1.78)--(3,1.02);
+    \draw[qtd/tableline] (2,1.78)--(2.33,1.53);
+    \draw[qtd/tableline] (2.67,1.27)--(3,1.02);
+    \node[draw=black,circle,fill=white,inner sep=1.4pt] at (2.5,1.4) {\scriptsize $G$};
+    \qtdErrorDot{1}{.95}
+    \qtdErrorDot{4.2}{2.06}
+    \qtdSyndromeDot{1.5}{.65}
+    \qtdSyndromeDot{4.78}{2.25}
+    \node at (1.5,.37) {\scriptsize $s_1$};
+    \node at (4.78,2.52) {\scriptsize $s_2$};
+    \node[qtd/check,inner sep=1.8pt] at (4.82,.92) {\scriptsize noise};
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdSyndromeExtraction}{%
+  \begin{tikzpicture}[baseline=-.4ex,x=.9cm,y=.9cm]
+    \draw[qtd/frame] (-.55,-.45) rectangle (5.55,3.0);
+    \draw[->,qtd/boundary] (-.28,2.75)--(-.28,2.15);
+    \node at (.15,2.74) {\scriptsize time};
+    \foreach \x/\lab in {.45/{d_1},1.25/{d_2},2.05/{d_3},2.85/{d_4}}{%
+      \draw[qtd/worldline] (\x,0)--(\x,2.55);
+      \node at (\x,-.25) {\scriptsize $\lab$};
+    }
+    \draw[qtd/check,fill=qtdfill] (.12,.9) rectangle (3.2,1.72);
+    \node at (1.66,1.31) {\scriptsize $S_Z=Z_1Z_2Z_3Z_4$};
+    \qtdErrorDot{1.25}{1.31}
+    \node[anchor=west] at (1.42,1.76) {\scriptsize data fault};
+    \draw[->,qtd/classical] (3.2,1.31)--(4.05,1.31);
+    \qtdSyndromeDot{4.25}{1.31}
+    \node[anchor=west] at (4.45,1.31) {\scriptsize $m=1$};
+    \node[anchor=west] at (4.05,.72) {\scriptsize readout defect};
+  \end{tikzpicture}%
+}
+
+\providecommand{\qtdPaperAssetPath}{skills/quon-2d-latex-graphs/assets/paper}
+\newcommand{\qtdPaperVGQECOverview}[1][\linewidth]{%
+  \includegraphics[width=#1]{\qtdPaperAssetPath/513code.pdf}%
+}
+\newcommand{\qtdPaperFiveQubitEncodingCircuit}[1][\linewidth]{%
+  \includegraphics[width=#1]{\qtdPaperAssetPath/513encode_circuit.pdf}%
+}
+
+\newcommand{\qtdCodeDisc}[3]{%
+  \node[draw=qtdblue,circle,minimum size=.44cm,inner sep=1pt,fill=white] (#1) at (#2) {\scriptsize #3};
+  \draw[->,qtd/boundary] ($(#1.east)+(-.04,.10)$)..controls($(#1.east)+(.15,.13)$)and($(#1.east)+(.13,-.03)$)..($(#1.east)+(.02,-.05)$);
+}
+
+\newcommand{\qtdPaperThreeVertices}{%
+  \node[circle,draw=qtdblue,minimum size=15] (qtdv2) at(-1,0) {2};
+  \node[circle,draw=qtdblue,minimum size=15] (qtdv1) at(0.5,0.866) {1};
+  \node[circle,draw=qtdblue,minimum size=15] (qtdv3) at(0.5,-0.866) {3};
+}
+\newcommand{\qtdPaperThreeArrows}{%
+  \draw[->,thick,qtdblue] (-1.3,0)--(-1.3,0.1);
+  \draw[->,thick,qtdblue] (0.8,0.866)--(0.8,0.766);
+  \draw[->,thick,qtdblue] (0.8,-0.866)--(0.8,-0.966);
+}
+\newcommand{\qtdPaperThreeEdges}{%
+  \draw [-,black] (qtdv2) to [out=90,in=150] (qtdv1);
+  \draw [-,black] (qtdv2) to [out=60,in=180] (qtdv1);
+  \draw [-,black] (qtdv2) to [out=270,in=210] (qtdv3);
+  \draw [-,black] (qtdv2) to [out=300,in=180] (qtdv3);
+  \draw [-,black] (qtdv1) to [out=330,in=30] (qtdv3);
+  \draw [-,black] (qtdv1) to [out=300,in=60] (qtdv3);
+}
+\newcommand{\qtdPaperThreeVGQECEdges}{%
+  \draw [-,black] (qtdv2) to [out=90,in=150] (qtdv1);
+  \draw [-,black] (qtdv2) to [out=300,in=180] (qtdv3);
+  \draw [-,black] (qtdv1) to [out=330,in=30] (qtdv3);
+  \draw [-,black] (qtdv2) to [out=270,in=210] (qtdv3);
+  \draw (1.125,0) circle (1.6pt);
+  \draw (0.55,0.35) circle (1.6pt);
+  \draw [-,black] (qtdv2) to [out=60,in=195] (0.083,0.216) to [out=15,in=300] (qtdv1);
+  \draw [-,black] (qtdv1) to [out=180,in=105] (0.083,0.216) to [out=285,in=60] (qtdv3);
+  \node [fill=qtdred,inner sep=1pt,label={[shift={(-0.5,0.15)}]0:$\alpha$}] at (0.083,0.216) {};
+}
+
+\newcommand{\qtdPaperFiveVertices}{%
+  \node[circle,draw=qtdblue] (qtdf1) at(1.9,0.94) {1};
+  \node[circle,draw=qtdblue] (qtdf2) at(0.81,0.56) {2};
+  \node[circle,draw=qtdblue] (qtdf3) at(0.81,-0.56) {3};
+  \node[circle,draw=qtdblue] (qtdf4) at(1.9,-0.94) {4};
+  \node[circle,draw=qtdblue] (qtdf5) at(2.6,0) {5};
+}
+\newcommand{\qtdPaperFiveArrows}{%
+  \draw[->,thick,qtdblue] (1.9,1.25)--(1.91,1.25);
+  \draw[->,thick,qtdblue] (1.91,-1.25)--(1.9,-1.25);
+  \draw[->,thick,qtdblue] (2.9,0)--(2.9,-0.01);
+  \draw[->,thick,qtdblue] (0.6,0.8)--(0.61,0.81);
+  \draw[->,thick,qtdblue] (0.6,-0.8)--(0.59,-0.79);
+}
+\newcommand{\qtdPaperFiveEdges}{%
+  \draw [-,black] (qtdf1) to (qtdf2);
+  \draw [-,black] (qtdf2) to (qtdf3);
+  \draw [-,black] (qtdf3) to (qtdf4);
+  \draw [-,black] (qtdf4) to (qtdf5);
+  \draw [-,black] (qtdf5) to (qtdf1);
+  \draw [-,black] (qtdf1) to (1.25,0.05);
+  \draw [-,black] (1.18,-0.05) to (qtdf3);
+  \draw [-,black] (qtdf1) to (1.89,0.28);
+  \draw [-,black] (1.89,0.15) to (qtdf4);
+  \draw [-,black] (qtdf2) to (1.45,-0.3);
+  \draw [-,black] (1.5,-0.4) to (qtdf4);
+  \draw [-,black] (qtdf2) to (1.4,0.36);
+  \draw [-,black] (1.53,0.33) to (qtdf5);
+  \draw [-,black] (qtdf3) to (1.83,-0.25);
+  \draw [-,black] (1.95,-0.23) to (qtdf5);
+}
+\newcommand{\qtdPaperFiveStraightEdgesWithPaths}{%
+  \draw [-,black] (qtdf1) to (qtdf2);
+  \draw [-,black] (qtdf2) to (qtdf3);
+  \draw [-,black] (qtdf3) to (qtdf4);
+  \draw [-,black] (qtdf4) to (qtdf5);
+  \draw [-,black] (qtdf5) to (qtdf1);
+  \draw [-,black,name path=qtdp13] (qtdf1) to (qtdf3);
+  \draw [-,black,name path=qtdp14] (qtdf1) to (qtdf4);
+  \draw [-,black,name path=qtdp24] (qtdf2) to (qtdf4);
+  \draw [-,black,name path=qtdp25] (qtdf2) to (qtdf5);
+  \draw [-,black,name path=qtdp35] (qtdf3) to (qtdf5);
+}
+\newcommand{\qtdPaperFiveOpenChargeSites}{%
+  \draw ($ (qtdf1)!.5!(qtdf2) $) circle (1.6pt);
+  \draw ($ (qtdf2)!.5!(qtdf3) $) circle (1.6pt);
+  \draw ($ (qtdf3)!.5!(qtdf4) $) circle (1.6pt);
+  \draw ($ (qtdf4)!.5!(qtdf5) $) circle (1.6pt);
+  \draw ($ (qtdf5)!.5!(qtdf1) $) circle (1.6pt);
+  \draw ($ (qtdf1)!.5!(qtdf3) $) circle (1.6pt);
+  \draw ($ (qtdf1)!.5!(qtdf4) $) circle (1.6pt);
+  \draw ($ (qtdf2)!.5!(qtdf4) $) circle (1.6pt);
+  \draw ($ (qtdf2)!.5!(qtdf5) $) circle (1.6pt);
+  \draw ($ (qtdf3)!.5!(qtdf5) $) circle (1.6pt);
+}
+
+\newcommand{\qtdQuonBasisPrimer}{%
+  \begin{tikzpicture}[baseline=-.4ex,x=.85cm,y=.85cm]
+    \node at (-.55,1.25) {\scriptsize $\sqrt2|0\rangle_Z$};
+    \draw[qtd/tableline] (.35,.95) arc (180:0:.35);
+    \draw[qtd/tableline] (1.25,.95) arc (180:0:.35);
+    \node at (-.55,.15) {\scriptsize $\sqrt2|1\rangle_Z$};
+    \draw[qtd/tableline] (.35,-.15) arc (180:0:.35);
+    \draw[qtd/tableline] (1.25,-.15) arc (180:0:.35);
+    \qtdFilledDot{.35}{-.15}
+    \qtdFilledDot{1.95}{-.15}
+    \node at (2.55,.55) {\scriptsize charges encode $|1\rangle$};
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdQuonCrossingPrimer}{%
+  \begin{tikzpicture}[baseline=-.4ex,x=.8cm,y=.8cm]
+    \draw[qtd/tableline] (0,0)--(.8,.9);
+    \draw[qtd/tablegap] (0,.9)--(.8,0);
+    \draw[qtd/tableline] (0,.9)--(.28,.58);
+    \draw[qtd/tableline] (.52,.32)--(.8,0);
+    \node at (.4,.45) {\scriptsize $\alpha$};
+    \node at (1.15,.45) {$=$};
+    \node at (1.95,.45) {\scriptsize $\frac{1+e^{i\alpha}}{2}$};
+    \draw[qtd/tableline] (2.75,0)--(2.75,.9);
+    \draw[qtd/tableline] (3.15,0)--(3.15,.9);
+    \node at (3.62,.45) {$+$};
+    \node at (4.38,.45) {\scriptsize $\frac{1-e^{i\alpha}}{2}$};
+    \draw[qtd/tableline] (5.15,0)--(5.15,.9);
+    \draw[qtd/tableline] (5.55,0)--(5.55,.9);
+    \qtdFilledDot{5.15}{.45}
+    \qtdFilledDot{5.55}{.45}
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdThreeQubitRepetitionGraph}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \qtdPaperThreeVertices
+    \qtdPaperThreeEdges
+    \qtdPaperThreeArrows
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdThreeQubitChargedGraph}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \qtdPaperThreeVertices
+    \qtdPaperThreeEdges
+    \fill (0.825,0) circle (1.6pt);
+    \fill (1.125,0) circle (1.6pt);
+    \qtdPaperThreeArrows
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdThreeQubitCycleStabilizer}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \qtdPaperThreeVertices
+    \draw [-,black] (qtdv2) to [out=90,in=150] (qtdv1);
+    \draw [-,black] (qtdv2) to [out=60,in=180] (qtdv1);
+    \draw [-,black] (qtdv2) to [out=270,in=210] (qtdv3);
+    \draw [-,black] (qtdv2) to [out=300,in=180] (qtdv3);
+    \draw [-,qtdorange] (qtdv1) to [out=330,in=30] (qtdv3);
+    \draw [-,qtdorange] (qtdv1) to [out=300,in=60] (qtdv3);
+    \fill (0.75,0.4) circle (1.5pt);
+    \fill (0.75,-0.4) circle (1.5pt);
+    \fill (0.95,0.55) circle (1.5pt);
+    \fill (0.95,-0.55) circle (1.5pt);
+    \qtdPaperThreeArrows
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdThreeQubitVGQECGraph}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \qtdPaperThreeVertices
+    \qtdPaperThreeVGQECEdges
+    \qtdPaperThreeArrows
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdFiveQubitCodeGraph}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \qtdPaperFiveVertices
+    \qtdPaperFiveArrows
+    \qtdPaperFiveEdges
+    \qtdPaperFiveOpenChargeSites
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdFiveQubitCycleLone}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \qtdPaperFiveVertices
+    \qtdPaperFiveArrows
+    \draw [-,black] (qtdf1) to (qtdf2);
+    \draw [-,black] (qtdf2) to (qtdf3);
+    \draw [-,qtdorange] (qtdf3) to (qtdf4);
+    \draw [-,black] (qtdf4) to (qtdf5);
+    \draw [-,black] (qtdf5) to (qtdf1);
+    \draw [-,black] (qtdf1) to (1.25,0.05);
+    \draw [-,black] (1.18,-0.05) to (qtdf3);
+    \draw [-,black] (qtdf1) to (1.89,0.28);
+    \draw [-,black] (1.89,0.15) to (qtdf4);
+    \draw [-,qtdorange] (qtdf2) to (1.45,-0.3);
+    \draw [-,qtdorange] (1.5,-0.4) to (qtdf4);
+    \draw [-,qtdorange] (qtdf2) to (1.4,0.36);
+    \draw [-,qtdorange] (1.53,0.33) to (qtdf5);
+    \draw [-,qtdorange] (qtdf3) to (1.83,-0.25);
+    \draw [-,qtdorange] (1.95,-0.23) to (qtdf5);
+    \fill (1.2,0.43) circle (1.5pt);
+    \fill (1.05,0.2) circle (1.5pt);
+    \fill (1.2,-0.43) circle (1.5pt);
+    \fill (1.2,-0.71) circle (1.5pt);
+    \fill (1.5,-0.8) circle (1.5pt);
+    \fill (1.65,-0.6) circle (1.5pt);
+    \fill (2.2,0.13) circle (1.5pt);
+    \fill (2.2,-0.13) circle (1.5pt);
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdFiveQubitVGQECGraph}{%
+  \begin{tikzpicture}[baseline=-.4ex]
+    \qtdPaperFiveVertices
+    \qtdPaperFiveArrows
+    \qtdPaperFiveStraightEdgesWithPaths
+    \qtdPaperFiveOpenChargeSites
+    \path [name intersections={of = qtdp13 and qtdp25,by=qtdalphaone}];
+    \node [fill=qtdred,inner sep=1pt,label={[shift={(0.2,0.15)}]190:$\alpha_1$}] at (qtdalphaone) {};
+    \path [name intersections={of = qtdp13 and qtdp24,by=qtdalphatwo}];
+    \node [fill=qtdred,inner sep=1pt,label={[shift={(0,0.1)}]270:$\alpha_2$}] at (qtdalphatwo) {};
+    \path [name intersections={of = qtdp35 and qtdp24,by=qtdalphathree}];
+    \node [fill=qtdred,inner sep=1pt,label={[shift={(-0.15,0.1)}]342:$\alpha_3$}] at (qtdalphathree) {};
+    \path [name intersections={of = qtdp35 and qtdp14,by=qtdalphafour}];
+    \node [fill=qtdred,inner sep=1pt,label={[shift={(-0.15,-0.15)}]85:$\alpha_4$}] at (qtdalphafour) {};
+    \path [name intersections={of = qtdp14 and qtdp25,by=qtdalphafive}];
+    \node [fill=qtdred,inner sep=1pt,label={[shift={(0.2,-0.1)}]95:$\alpha_5$}] at (qtdalphafive) {};
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdFiveQubitEncodingCircuit}[1][\linewidth]{%
+  \qtdPaperFiveQubitEncodingCircuit[#1]%
+}
+
+\newcommand{\qtdRepetitionCodeTimeline}{%
+  \begin{tikzpicture}[baseline=-.4ex,x=.9cm,y=.9cm]
+    \draw[qtd/frame] (-.55,-.45) rectangle (3.95,3.25);
+    \draw[->,qtd/boundary] (-.28,3.0)--(-.28,2.35);
+    \node at (.1,2.98) {\scriptsize cycles};
+    \foreach \x/\lab in {0/{d_1},1.15/{d_2},2.3/{d_3}}{%
+      \draw[qtd/worldline] (\x,0)--(\x,2.9);
+      \node at (\x,-.25) {\scriptsize $\lab$};
+    }
+    \foreach \y/\lab in {.65/{r_1},1.35/{r_2},2.05/{r_3},2.75/{r_4}}{%
+      \draw[qtd/classical] (-.1,\y)--(2.85,\y);
+      \node at (3.25,\y) {\scriptsize $\lab$};
+    }
+    \qtdErrorDot{1.15}{1.02}
+    \draw[qtd/tracking] (1.15,1.02)--(1.15,1.72);
+    \qtdSyndromeDot{.58}{.65}
+    \qtdSyndromeDot{.58}{1.35}
+    \qtdSyndromeDot{1.72}{1.35}
+    \qtdSyndromeDot{1.72}{2.05}
+    \node at (2.65,1.68) {\scriptsize paired defects};
+  \end{tikzpicture}%
+}
+
+\newcommand{\qtdSurfaceCodePatch}{%
+  \begin{tikzpicture}[baseline=-.4ex,x=.72cm,y=.72cm]
+    \draw[qtd/frame] (-.55,-.55) rectangle (4.05,4.15);
+    \foreach \x in {0,1,2,3}{%
+      \draw[qtd/classical] (\x,0)--(\x,3);
+      \draw[qtd/classical] (0,\x)--(3,\x);
+    }
+    \draw[qtd/tracking] (0,1)--(1,1)--(2,1)--(2,2);
+    \foreach \x/\y/\lab in {.5/.5/{Z},1.5/.5/{X},2.5/.5/{Z},.5/1.5/{X},1.5/1.5/{Z},2.5/1.5/{X},.5/2.5/{Z},1.5/2.5/{X},2.5/2.5/{Z}}{%
+      \node[qtd/check,minimum width=.28cm,minimum height=.28cm,inner sep=1pt] at (\x,\y) {\scriptsize $\lab$};
+    }
+    \foreach \x in {0,1,2,3}{%
+      \foreach \y in {0,1,2,3}{\qtdFilledDot{\x}{\y}}
+    }
+    \qtdErrorDot{1}{1}
+    \qtdErrorDot{2}{1}
+    \qtdSyndromeDot{.5}{1.5}
+    \qtdSyndromeDot{2.5}{2.5}
+    \node at (1.5,-.35) {\scriptsize data Majoranas};
+    \node[anchor=east] at (3.82,3.68) {\scriptsize syndrome};
+  \end{tikzpicture}%
+}
